@@ -1,8 +1,6 @@
 import {
-	MessageData,
 	MessageDataExt,
-	UserData,
-	UserDataExt,
+	UserDataExt
 } from '@/lib/types';
 import { Timestamp } from 'firebase/firestore';
 import moment from 'moment';

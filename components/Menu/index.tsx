@@ -83,7 +83,7 @@ const Users = ({
 
 			return () => unsubscribeChatrooms();
 		}
-	}, [activeTab]);
+	}, [activeTab, currentUser.id]);
 
 	const handleTabChange = (tab: Tab) => () => setActiveTab(tab);
 
@@ -137,7 +137,7 @@ const Users = ({
 				timestamp: serverTimestamp() as Timestamp,
 			};
 
-			const chatroomRef = await addDoc(
+			await addDoc(
 				collection(firestore, 'chatrooms'),
 				chatroomData
 			);

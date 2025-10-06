@@ -24,7 +24,7 @@ const Input = ({
 }) => {
 	const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
-	const handleEmojiClick = (emojiData: EmojiClickData, event: MouseEvent) => {
+	const handleEmojiClick = (emojiData: EmojiClickData, _event: MouseEvent) => {
 		setMessageText((prev) => prev + emojiData.emoji);
 	};
 
@@ -38,6 +38,7 @@ const Input = ({
 					cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
 					folder: 'chat2chat',
 					sources: ['local', 'url'],
+					maxFiles: 1
 				}}
 			>
 				<FaPaperclip
