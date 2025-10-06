@@ -40,6 +40,8 @@ const RegisterPage = () => {
 					Chat<span className="font-bold text-secondary">2</span>Chat
 				</h1>
 
+				<h2 className='text-lg text-center font-semibold'>Register</h2>
+
 				<div>
 					<div className="flex items-center space-y-2 justify-between p-2">
 						<Image
@@ -168,7 +170,7 @@ const RegisterPage = () => {
 								<span className="loading loading-spinner loading-xs"></span>
 							</>
 						) : (
-							'Submit'
+							'Register'
 						)}
 					</button>
 				</div>
@@ -179,7 +181,7 @@ const RegisterPage = () => {
 						href="/login"
 						className="text-primary hover:text-secondary hover:underline transition"
 					>
-						Login
+						Log In
 					</Link>
 				</span>
 			</form>
