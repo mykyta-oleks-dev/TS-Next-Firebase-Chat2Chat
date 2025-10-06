@@ -99,8 +99,8 @@ const LoginForm = () => {
 				className="space-y-4 w-full max-w-2xl shadow-lg p-10"
 				onSubmit={handleSubmit}
 			>
-				<h1 className="text-xl text-center font-semibold text-primary">
-					Chat<span className="font-bold text-secondary">2</span>Chat
+				<h1 className="text-xl text-center font-semibold colorBlue">
+					Chat<span className="font-bold colorPeach">2</span>Chat
 				</h1>
 				
 				
@@ -153,7 +153,7 @@ const LoginForm = () => {
 				<div>
 					<button
 						type="submit"
-						className="btn btn-block bg-primary text-white"
+						className="btn btn-block bgcBlue text-white"
 					>
 						{loading ? (
 							<>
@@ -170,7 +170,7 @@ const LoginForm = () => {
 					Don&apos;t yet have an account?{' '}
 					<Link
 						href="/register"
-						className="text-primary hover:text-secondary hover:underline transition"
+						className="colorBlue hover:colorPeach hover:underline transition"
 					>
 						Register
 					</Link>

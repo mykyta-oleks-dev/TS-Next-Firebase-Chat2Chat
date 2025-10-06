@@ -3,13 +3,13 @@
 import Chatroom from '@/components/Chatroom';
 import Users from '@/components/Users';
 import { auth, firestore } from '@/lib/firebase';
-import { UserData } from '@/lib/types';
+import { UserData, UserDataExt } from '@/lib/types';
 import { doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 export default function Home() {
-	const [user, setUser] = useState<UserData | undefined>();
+	const [user, setUser] = useState<UserDataExt | undefined>();
 	const router = useRouter();
 
 	useEffect(() => {
@@ -17,9 +17,12 @@ export default function Home() {
 			if (user) {
 				const userRef = doc(firestore, 'users', user.uid);
 				const userSnap = await getDoc(userRef);
+				const userId = userSnap.id;
 				const userData = userSnap.data() as UserData;
-				console.log(userData);
-				setUser(userData);
+				setUser({
+					id: userId,
+					...userData
+				});
 			} else {
 				setUser(undefined);
 				router.push('/login');
@@ -33,10 +36,10 @@ export default function Home() {
 
 	return (
 		<div className="flex h-full">
-			<div className="flex-shrink-0 w-3/12">
-				<Users user={user} />
+			<div className="flex-shrink-0">
+				<Users currentUser={user} />
 			</div>
-			<div className="flex-grow w-9/12">
+			<div className="flex-grow">
 				<Chatroom user={user} />
 			</div>
 		</div>

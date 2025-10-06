@@ -2,13 +2,28 @@
 @plugin "daisyui" {
 	themes: light --default;
 }
-@plugin "daisyui/theme" {
-	name: 'light';
-	default: true;
-	--color-primary: #0b3a65;
-	--color-secondary: #eeab6f;
+
+* {
+	--blue: #0b3a65;
+	--peach: #eeab6f;
 }
 
 body {
 	height: 100vh;
+}
+
+.colorBlue {
+	color: var(--blue)
+}
+
+.bgcBlue {
+	background-color: var(--blue);
+}
+
+.colorPeach {
+	color: var(--peach)
+}
+
+.bgcPeach {
+	background-color: var(--peach);
 }

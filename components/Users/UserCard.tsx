@@ -1,20 +1,24 @@
-import { UserData } from '@/lib/types';
+import { UserData, UserDataExt } from '@/lib/types';
 import Image from 'next/image';
 
 const UserCard = ({
 	user,
 	latestMessage: { message, time },
 	type,
+	onClick: handleClick,
 }: {
-	user: UserData;
+	user: UserDataExt;
 	latestMessage: { message: string; time: string };
-	type: string;
+	type: 'user' | 'chat';
+	onClick: (user: UserDataExt) => void;
 }) => {
-	console.log(type);
 	const isUser = type === 'user';
 
 	return (
-		<div className="flex items-center p-4 border-b bg-gray-200 relative hover:cursor-pointer">
+		<button
+			className="flex items-center w-full p-4 border-b bg-gray-200 relative hover:cursor-pointer"
+			onClick={() => handleClick(user)}
+		>
 			<div className="flex-shrink-0 mr-4 relative">
 				<div className="w-12 h-12 rounded-full overflow-hidden">
 					<Image
@@ -38,7 +42,7 @@ const UserCard = ({
 					<p className="text-sm text-gray-500 truncate">{message}</p>
 				)}
 			</div>
-		</div>
+		</button>
 	);
 };
 
