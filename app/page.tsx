@@ -32,12 +32,12 @@ export default function Home() {
 	if (!user) return <div>Loading...</div>;
 
 	return (
-		<div className="flex h-screen">
+		<div className="flex h-full">
 			<div className="flex-shrink-0 w-3/12">
 				<Users user={user} />
 			</div>
 			<div className="flex-grow w-9/12">
-				<Chatroom />
+				<Chatroom user={user} />
 			</div>
 		</div>
 	);

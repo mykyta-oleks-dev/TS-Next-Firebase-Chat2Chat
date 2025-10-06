@@ -14,7 +14,7 @@ const Users = ({ user }: { user: UserData }) => {
 	const handleTabChange = (tab: Tab) => () => setActiveTab(tab);
 
 	return (
-		<div className="shadow-lg h-screen overflow-auto mt-4 mb-20">
+		<div className="shadow-lg h-full overflow-auto mt-4 mb-20">
 			<div className="flex justify-between p-4">
 				{tabs.map((tab) => (
 					<button
