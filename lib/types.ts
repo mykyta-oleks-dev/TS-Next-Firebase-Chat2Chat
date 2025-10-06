@@ -1,4 +1,4 @@
-import { FieldValue } from 'firebase/firestore';
+import { FieldValue, Timestamp } from 'firebase/firestore';
 
 export interface UserData {
 	avatarUrl: string;
@@ -11,9 +11,13 @@ export interface UserDataExt extends UserData {
 }
 
 export interface MessageData {
-	sender: UserData;
-	content: string;
-	time: string;
+	chatroomId: string;
+	sender: UserDataExt;
+	senderId: UserDataExt['id'];
+	text: string;
+	time: string | Timestamp;
+	imageUrl?: string
+	type: 'text' | 'image'
 }
 
 export interface MessageDataExt extends MessageData {
@@ -23,8 +27,8 @@ export interface MessageDataExt extends MessageData {
 export interface ChatroomData {
 	users: UserDataExt['id'][];
 	usersData: { [key: UserDataExt['id']]: UserDataExt };
-	timestamp: FieldValue;
-	lastMessage?: MessageData;
+	timestamp: Timestamp;
+	lastMessage?: MessageDataExt;
 }
 
 export interface ChatroomDataExt extends ChatroomData {

@@ -49,7 +49,7 @@ export default function Home() {
 				/>
 			</div>
 			<div className="flex-grow">
-				<Chatroom user={user} chatroom={activeChatroom} />
+				<Chatroom currentUser={user} chatroom={activeChatroom} />
 			</div>
 		</div>
 	);

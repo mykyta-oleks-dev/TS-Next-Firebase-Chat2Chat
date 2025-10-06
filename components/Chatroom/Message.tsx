@@ -33,8 +33,8 @@ const Message = ({
 						: 'bg-[#19d39e] self-start'
 				}`}
 			>
-				<p>{message.content}</p>
-				<div className='text-xs text-gray-300'>{message.time}</div>
+				<p>{message.text}</p>
+				<div className="text-xs text-gray-300">{message.time}</div>
 			</div>
 		</div>
 	);

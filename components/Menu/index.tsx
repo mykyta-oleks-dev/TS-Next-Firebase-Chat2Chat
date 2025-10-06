@@ -15,6 +15,7 @@ import {
 	onSnapshot,
 	query,
 	serverTimestamp,
+	Timestamp,
 	where,
 } from 'firebase/firestore';
 import Image from 'next/image';
@@ -133,7 +134,7 @@ const Users = ({
 			const chatroomData: ChatroomData = {
 				users: [currentUser.id, user.id],
 				usersData,
-				timestamp: serverTimestamp(),
+				timestamp: serverTimestamp() as Timestamp,
 			};
 
 			const chatroomRef = await addDoc(

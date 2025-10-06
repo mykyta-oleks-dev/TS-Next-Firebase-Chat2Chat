@@ -16,6 +16,13 @@ const UserCard = ({
 }) => {
 	const isUser = type === 'user';
 
+	const time =
+		latestMessage?.time
+			? typeof latestMessage.time === 'string'
+				? latestMessage.time
+				: latestMessage.time.toDate().toISOString()
+			: undefined;
+
 	return (
 		<div
 			className={`flex items-center w-full p-4 border-b relative hover:cursor-pointer ${
@@ -37,15 +44,13 @@ const UserCard = ({
 			<div className="flex-1">
 				<div className="flex items-center justify-between">
 					<h2 className="text-lg font-semibold">{name}</h2>
-					{!isUser && latestMessage && (
-						<span className="text-xs text-gray-500">
-							{latestMessage.time}
-						</span>
+					{!isUser && time && (
+						<span className="text-xs text-gray-500">{time}</span>
 					)}
 				</div>
 				{!isUser && latestMessage && (
 					<p className="text-sm text-gray-500 truncate text-left">
-						{latestMessage.content}
+						{latestMessage.text}
 					</p>
 				)}
 			</div>
