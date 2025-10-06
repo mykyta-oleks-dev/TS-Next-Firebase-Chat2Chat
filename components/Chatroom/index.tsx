@@ -1,8 +1,8 @@
-import { UserData } from '@/lib/types';
+import { ChatroomDataExt, UserData } from '@/lib/types';
 import Message from './Message';
 import Input from './Input';
 
-const Chatroom = ({ user }: { user: UserData }) => {
+const Chatroom = ({ user, chatroom }: { user: UserData, chatroom?: ChatroomDataExt }) => {
 	const messages = [
 		{
 			id: 1,

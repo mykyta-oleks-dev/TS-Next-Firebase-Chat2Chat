@@ -11,15 +11,22 @@ export interface UserDataExt extends UserData {
 }
 
 export interface MessageData {
-	id: number;
 	sender: UserData;
 	content: string;
 	time: string;
+}
+
+export interface MessageDataExt extends MessageData {
+	id: string;
 }
 
 export interface ChatroomData {
 	users: UserDataExt['id'][];
 	usersData: { [key: UserDataExt['id']]: UserDataExt };
 	timestamp: FieldValue;
-	lastMessage: MessageData | null;
+	lastMessage?: MessageData;
+}
+
+export interface ChatroomDataExt extends ChatroomData {
+	id: string;
 }

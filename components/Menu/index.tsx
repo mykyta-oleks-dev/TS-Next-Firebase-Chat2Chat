@@ -1,54 +1,88 @@
 'use client';
 
-import { ChatroomData, UserData, UserDataExt } from '@/lib/types';
-import UserCard from './UserCard';
-import { useState, useEffect } from 'react';
 import { auth, firestore } from '@/lib/firebase';
 import {
+	ChatroomData,
+	ChatroomDataExt,
+	UserData,
+	UserDataExt,
+} from '@/lib/types';
+import { signOut } from 'firebase/auth';
+import {
+	addDoc,
 	collection,
+	getDocs,
 	onSnapshot,
 	query,
-	addDoc,
 	serverTimestamp,
 	where,
-	getDocs,
 } from 'firebase/firestore';
-import { signOut } from 'firebase/auth';
-import toast from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import UserCard from './MenuItem';
 
 const tabs = ['users', 'chatrooms'] as const;
 
 type Tab = (typeof tabs)[number];
 
-const Users = ({ currentUser }: { currentUser: UserDataExt }) => {
+const Users = ({
+	currentUser,
+	onChatroomClick: handleChatroomClick,
+	activeChatroom,
+}: {
+	currentUser: UserDataExt;
+	onChatroomClick: (chatroom: ChatroomDataExt) => void;
+	activeChatroom?: ChatroomDataExt;
+}) => {
 	const [activeTab, setActiveTab] = useState<Tab>('users');
-	const [loadingUsers, setLoadingUsers] = useState(false);
+	const [loading, setLoading] = useState(false);
 
 	const [users, setUsers] = useState<UserDataExt[]>([]);
-	const [chatrooms, setChatrooms] = useState([]);
+	const [chatrooms, setChatrooms] = useState<ChatroomDataExt[]>([]);
 
 	const router = useRouter();
 
 	useEffect(() => {
-		setLoadingUsers(true);
-		const taskQuery = query(collection(firestore, 'users'));
+		setLoading(true);
 
-		const unsubscribe = onSnapshot(taskQuery, (querySnapshot) => {
-			const users = querySnapshot.docs.map((doc) => ({
-				id: doc.id,
-				...(doc.data() as UserData),
-			}));
+		if (activeTab === 'users') {
+			const taskQuery = query(collection(firestore, 'users'));
 
-			setUsers(users);
-			setLoadingUsers(false);
-		});
+			const unsubscribeUsers = onSnapshot(taskQuery, (querySnapshot) => {
+				const users = querySnapshot.docs.map((doc) => ({
+					id: doc.id,
+					...(doc.data() as UserData),
+				}));
 
-		return () => unsubscribe();
-	}, []);
+				setUsers(users);
+				setLoading(false);
+			});
 
-	console.log(users);
+			return () => unsubscribeUsers();
+		} else {
+			const chatroomsQuery = query(
+				collection(firestore, 'chatrooms'),
+				where('users', 'array-contains', currentUser.id)
+			);
+
+			const unsubscribeChatrooms = onSnapshot(
+				chatroomsQuery,
+				(querySnapshot) => {
+					const chatrooms = querySnapshot.docs.map((doc) => ({
+						id: doc.id,
+						...(doc.data() as ChatroomData),
+					}));
+
+					setChatrooms(chatrooms);
+					setLoading(false);
+				}
+			);
+
+			return () => unsubscribeChatrooms();
+		}
+	}, [activeTab]);
 
 	const handleTabChange = (tab: Tab) => () => setActiveTab(tab);
 
@@ -64,20 +98,30 @@ const Users = ({ currentUser }: { currentUser: UserDataExt }) => {
 	};
 
 	const handleCreateChat = async (user: UserDataExt) => {
-		console.log(user);
-
 		const existingChatroom = query(
 			collection(firestore, 'chatrooms'),
-			where('users', '==', [user.id, currentUser.id])
+			where('users', 'array-contains', currentUser.id)
 		);
 
 		try {
 			const existingChatroomSnapshot = await getDocs(existingChatroom);
 
-			if (existingChatroomSnapshot.docs.length > 0) {
-				toast.error(
-					'A chat with this user exists, check the chatrooms tab'
+			const foundDoc = existingChatroomSnapshot.docs.find((d) => {
+				const data = d.data() as ChatroomData;
+				return (
+					Array.isArray(data.users) && data.users.includes(user.id)
 				);
+			});
+
+			if (foundDoc) {
+				const chatroomData = {
+					id: foundDoc.id,
+					...(foundDoc.data() as ChatroomData),
+				};
+
+				setActiveTab('chatrooms');
+				handleChatroomClick(chatroomData);
+
 				return;
 			}
 
@@ -90,7 +134,6 @@ const Users = ({ currentUser }: { currentUser: UserDataExt }) => {
 				users: [currentUser.id, user.id],
 				usersData,
 				timestamp: serverTimestamp(),
-				lastMessage: null,
 			};
 
 			const chatroomRef = await addDoc(
@@ -162,22 +205,49 @@ const Users = ({ currentUser }: { currentUser: UserDataExt }) => {
 					{activeTab}
 				</h1>
 
-				{isUsers && loadingUsers && <p>Loading users</p>}
+				{isUsers && loading && <p>Loading users</p>}
 				{isUsers &&
-					!loadingUsers &&
+					!loading &&
 					users.map((u) => {
 						if (u.id === currentUser.id) return null;
 						return (
-							<UserCard
-								user={u}
+							<button
+								className="w-full block"
 								key={u.id}
-								latestMessage={{
-									message: 'Hey, how are you?',
-									time: '2h ago',
-								}}
-								type="user"
-								onClick={handleCreateChat}
-							/>
+								onClick={() => handleCreateChat(u)}
+							>
+								<UserCard
+									avatarUrl={u.avatarUrl}
+									name={u.name}
+									type="user"
+								/>
+							</button>
+						);
+					})}
+
+				{!isUsers && loading && <p>Loading chatrooms</p>}
+				{!isUsers &&
+					!loading &&
+					chatrooms.map((cr) => {
+						const otherUser = Object.values(cr.usersData).filter(
+							({ id }) => id !== currentUser.id
+						)[0];
+
+						return (
+							<button
+								className="w-full block"
+								key={cr.id}
+								onClick={() => handleChatroomClick(cr)}
+							>
+								<UserCard
+									name={otherUser.name}
+									avatarUrl={otherUser.avatarUrl}
+									key={cr.id}
+									latestMessage={cr.lastMessage}
+									type="chat"
+									active={activeChatroom?.id === cr.id}
+								/>
+							</button>
 						);
 					})}
 			</div>

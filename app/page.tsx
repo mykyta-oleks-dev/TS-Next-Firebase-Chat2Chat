@@ -1,15 +1,18 @@
 'use client';
 
 import Chatroom from '@/components/Chatroom';
-import Users from '@/components/Users';
+import Users from '@/components/Menu';
 import { auth, firestore } from '@/lib/firebase';
-import { UserData, UserDataExt } from '@/lib/types';
+import { ChatroomDataExt, UserData, UserDataExt } from '@/lib/types';
 import { doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 export default function Home() {
 	const [user, setUser] = useState<UserDataExt | undefined>();
+	const [activeChatroom, setActiveChatroom] = useState<
+		ChatroomDataExt | undefined
+	>();
 	const router = useRouter();
 
 	useEffect(() => {
@@ -21,7 +24,7 @@ export default function Home() {
 				const userData = userSnap.data() as UserData;
 				setUser({
 					id: userId,
-					...userData
+					...userData,
 				});
 			} else {
 				setUser(undefined);
@@ -37,10 +40,16 @@ export default function Home() {
 	return (
 		<div className="flex h-full">
 			<div className="flex-shrink-0">
-				<Users currentUser={user} />
+				<Users
+					currentUser={user}
+					onChatroomClick={(chatroom: ChatroomDataExt) =>
+						setActiveChatroom(chatroom)
+					}
+					activeChatroom={activeChatroom}
+				/>
 			</div>
 			<div className="flex-grow">
-				<Chatroom user={user} />
+				<Chatroom user={user} chatroom={activeChatroom} />
 			</div>
 		</div>
 	);
