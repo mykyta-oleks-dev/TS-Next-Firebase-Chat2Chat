@@ -17,7 +17,7 @@ export interface MessageData {
 	text: string;
 	time: Timestamp;
 	imageUrl?: string
-	type: 'text' | 'image'
+	type: 'text' | 'image' | 'both'
 }
 
 export interface MessageDataExt extends MessageData {

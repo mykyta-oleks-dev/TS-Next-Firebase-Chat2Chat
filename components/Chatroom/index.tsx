@@ -21,6 +21,7 @@ import {
 } from 'firebase/firestore';
 import { firestore } from '@/lib/firebase';
 import toast from 'react-hot-toast';
+import { CloudinaryUploadWidgetResults } from 'next-cloudinary';
 
 const Chatroom = ({
 	currentUser,
@@ -29,14 +30,9 @@ const Chatroom = ({
 	currentUser: UserDataExt;
 	chatroom?: ChatroomDataExt;
 }) => {
-	const otherUser = chatroom
-		? Object.values(chatroom?.usersData).filter(
-				(u) => u.id !== currentUser.id
-		  )[0]
-		: undefined;
-
 	const [messages, setMessages] = useState<MessageDataExt[]>([]);
 	const [messageText, setMessageText] = useState('');
+	const [imageUrl, setImageUrl] = useState('');
 	const [isLoading, setIsLoading] = useState(false);
 
 	useEffect(() => {
@@ -64,19 +60,37 @@ const Chatroom = ({
 		return () => unsubscribe();
 	}, [currentUser, chatroom]);
 
+	const handleUploadSuccess = (result: CloudinaryUploadWidgetResults) => {
+		if (result.event === 'success' && result.info) {
+			const info = result.info as { secure_url: string };
+			const url = info.secure_url;
+
+			setImageUrl(url);
+			console.log('Uploaded image URL:', url);
+			toast.success('Image uploaded successfuly!');
+		}
+	};
+
 	const handleSend = async () => {
-		if (!messageText.trim() || !chatroom) return;
+		const isText = !!messageText.trim();
+		const isImage = !!imageUrl;
+
+		if ((!isText && !isImage) || !chatroom) return;
 
 		const messageCollection = collection(firestore, 'messages');
+
+		const type: MessageData['type'] =
+			isText && isImage ? 'both' : !isText && isImage ? 'image' : 'text';
 
 		try {
 			const messageData: MessageData = {
 				chatroomId: chatroom.id,
 				sender: currentUser,
 				senderId: currentUser.id,
-				text: messageText,
+				text: messageText.trim(),
 				time: serverTimestamp() as Timestamp,
-				type: 'text',
+				type,
+				imageUrl,
 			};
 
 			const messageRef = await addDoc(messageCollection, messageData);
@@ -102,9 +116,8 @@ const Chatroom = ({
 		}
 
 		setMessageText('');
+		setImageUrl('');
 	};
-
-	console.log(messages);
 
 	return (
 		<div className="flex flex-col h-full">
@@ -119,6 +132,8 @@ const Chatroom = ({
 				messageText={messageText}
 				setMessageText={setMessageText}
 				onSend={handleSend}
+				onUploadSuccess={handleUploadSuccess}
+				imageUrl={imageUrl}
 			/>
 		</div>
 	);

@@ -1,13 +1,19 @@
-import { MessageData, UserData, UserDataExt } from '@/lib/types';
+import {
+	MessageData,
+	MessageDataExt,
+	UserData,
+	UserDataExt,
+} from '@/lib/types';
 import { Timestamp } from 'firebase/firestore';
 import moment from 'moment';
+import { CldImage } from 'next-cloudinary';
 
 const Message = ({
 	user,
 	message,
 }: {
 	user: UserDataExt;
-	message: MessageData;
+	message: MessageDataExt;
 }) => {
 	const isFromMe = message.sender.id === user.id;
 
@@ -41,7 +47,30 @@ const Message = ({
 						: 'bg-[#19d39e] self-start'
 				}`}
 			>
-				<p>{message.text}</p>
+				{['both', 'image'].includes(message.type) &&
+					message.imageUrl?.trim() && (
+						<CldImage
+							width={400}
+							height={400}
+							src={message.imageUrl}
+							alt={`Image from the message by ${
+								message.sender.name
+							}${
+								message.time
+									? ` at ${message.time
+											.toDate()
+											.toISOString()}`
+									: ''
+							}`}
+							className="hover:cursor-pointer"
+							onClick={() => {
+								window.open(message.imageUrl, '_blank');
+							}}
+						/>
+					)}
+				{['both', 'text'].includes(message.type) && message.text && (
+					<p>{message.text}</p>
+				)}
 				{message.time && (
 					<div className="text-xs text-gray-300">
 						{getTimeAgo(message.time)}

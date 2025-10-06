@@ -1,19 +1,40 @@
 import { FaPaperclip, FaPaperPlane } from 'react-icons/fa';
+import {
+	CldUploadButton,
+	CloudinaryUploadWidgetResults,
+} from 'next-cloudinary';
 
 const Input = ({
 	messageText,
 	setMessageText,
 	onSend,
+	onUploadSuccess,
+	imageUrl,
 }: {
 	messageText: string;
 	setMessageText: (text: string) => void;
 	onSend: () => void;
+	onUploadSuccess: (result: CloudinaryUploadWidgetResults) => void;
+	imageUrl?: string;
 }) => {
 	return (
-		<div className="flex items-center p-4 border-t border-gray-200">
-			<button type="button" className="cursor-pointer">
-				<FaPaperclip className="text-gray-400" />
-			</button>
+		<div className="flex items-center px-4 border-t border-gray-200 bg-gray-100">
+			<CldUploadButton
+				uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
+				className="cursor-pointer rounded-full transition bg-white hover:bg-blue-200 p-2"
+				onSuccess={onUploadSuccess}
+				options={{
+					cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+					folder: 'chat2chat',
+					sources: ['local', 'url'],
+				}}
+			>
+				<FaPaperclip
+					className={
+						imageUrl?.trim() ? 'text-blue-500' : 'text-gray-400'
+					}
+				/>
+			</CldUploadButton>
 			<textarea
 				className="flex-1 border-none p-2 outline-none resize-none"
 				onChange={(e) => setMessageText(e.target.value)}
@@ -22,7 +43,10 @@ const Input = ({
 					if (e.key === 'Enter' && e.ctrlKey) onSend();
 				}}
 			/>
-			<button onClick={onSend} className="cursor-pointer">
+			<button
+				onClick={onSend}
+				className="cursor-pointer rounded-full transition bg-white hover:bg-blue-200 p-2"
+			>
 				<FaPaperPlane className="text-gray-400" />
 			</button>
 		</div>
