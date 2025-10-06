@@ -1,8 +1,13 @@
+'use client';
+
 import { FaPaperclip, FaPaperPlane } from 'react-icons/fa';
 import {
 	CldUploadButton,
 	CloudinaryUploadWidgetResults,
 } from 'next-cloudinary';
+import { Dispatch, SetStateAction, useState } from 'react';
+import EmojiPicker, { EmojiClickData } from 'emoji-picker-react';
+import { FaFaceSmileBeam } from 'react-icons/fa6';
 
 const Input = ({
 	messageText,
@@ -12,13 +17,19 @@ const Input = ({
 	imageUrl,
 }: {
 	messageText: string;
-	setMessageText: (text: string) => void;
+	setMessageText: Dispatch<SetStateAction<string>>;
 	onSend: () => void;
 	onUploadSuccess: (result: CloudinaryUploadWidgetResults) => void;
 	imageUrl?: string;
 }) => {
+	const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+	const handleEmojiClick = (emojiData: EmojiClickData, event: MouseEvent) => {
+		setMessageText((prev) => prev + emojiData.emoji);
+	};
+
 	return (
-		<div className="flex items-center px-4 border-t border-gray-200 bg-gray-100">
+		<div className="flex items-center gap-2 px-4 py-1 border-t border-gray-200 bg-gray-100">
 			<CldUploadButton
 				uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
 				className="cursor-pointer rounded-full transition bg-white hover:bg-blue-200 p-2"
@@ -35,6 +46,18 @@ const Input = ({
 					}
 				/>
 			</CldUploadButton>
+
+			<button
+				type="button"
+				className="cursor-pointer rounded-full transition bg-white hover:bg-blue-200 p-2"
+				onClick={() => setShowEmojiPicker((prev) => !prev)}
+			>
+				<FaFaceSmileBeam />
+			</button>
+			<EmojiPicker
+				open={showEmojiPicker}
+				onEmojiClick={handleEmojiClick}
+			/>
 			<textarea
 				className="flex-1 border-none p-2 outline-none resize-none"
 				onChange={(e) => setMessageText(e.target.value)}

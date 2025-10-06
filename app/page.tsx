@@ -39,7 +39,7 @@ export default function Home() {
 
 	return (
 		<div className="flex h-full">
-			<div className="flex-shrink-0">
+			<div className="flex-shrink-0 h-full">
 				<Users
 					currentUser={user}
 					onChatroomClick={(chatroom: ChatroomDataExt) =>
@@ -48,7 +48,7 @@ export default function Home() {
 					activeChatroom={activeChatroom}
 				/>
 			</div>
-			<div className="flex-grow">
+			<div className="flex-grow h-full">
 				<Chatroom currentUser={user} chatroom={activeChatroom} />
 			</div>
 		</div>
