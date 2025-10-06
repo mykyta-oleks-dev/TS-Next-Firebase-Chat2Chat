@@ -4,9 +4,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AvatarGenerator } from 'random-avatar-generator';
-import { FormEvent, useEffect, useReducer, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 
 const generator = new AvatarGenerator();
+
 const fields = [
 	'name',
 	'email',
@@ -14,9 +15,12 @@ const fields = [
 	'confirmPassword',
 	'avatarUrl',
 ] as const;
+
 type Inputs = {
 	[K in (typeof fields)[number]]: string;
 };
+
+type Errors = Partial<Omit<Inputs, 'avatarUrl'>>;
 
 const RegisterPage = () => {
 	const router = useRouter();
@@ -26,18 +30,42 @@ const RegisterPage = () => {
 		email: '',
 		password: '',
 		confirmPassword: '',
-		avatarUrl: '',
+		avatarUrl: 'https://avataaars.io/',
 	});
-	const [errors, setErrors] = useState<Partial<Omit<Inputs, 'avatarUrl'>>>(
-		{}
-	);
-	const [loading, switchLoading] = useReducer((s) => !s, false);
+	const [errors, setErrors] = useState<Errors>({});
+	const [loading, setLoading] = useState(false);
 
-	const setField = (key: (typeof fields)[number], value: string) => {
+	const setField = (key: keyof Inputs, value: string) => {
 		setInputs((prev) => ({
 			...prev,
 			[key]: value,
 		}));
+	};
+
+	const validateForm = () => {
+		const newErrors: Errors = {};
+
+		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+		if (!inputs.name.trim()) {
+			newErrors.name = 'Name is required!';
+		}
+
+		if (!inputs.email.trim()) {
+			newErrors.email = 'Email is required!';
+		} else if (!emailRegex.test(inputs.email)) {
+			newErrors.email = 'Email is invalid!';
+		}
+
+		if (inputs.password.length < 6) {
+			newErrors.password = 'Password has to be at least 6 characters!';
+		}
+
+		if (inputs.password !== inputs.confirmPassword) {
+			newErrors.confirmPassword = "Password confirmation doesn't match!";
+		}
+
+		return newErrors;
 	};
 
 	useEffect(() => {
@@ -50,8 +78,26 @@ const RegisterPage = () => {
 	const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 
-		console.log(inputs);
-		switchLoading();
+		setErrors({});
+		setLoading(true);
+
+		const newErrors = validateForm();
+
+		if (Object.values(newErrors).length > 0) {
+			setErrors(newErrors);
+			setLoading(false);
+			return;
+		}
+
+		const data = Object.entries(inputs).reduce(
+			(prev, input) => ({
+				...prev,
+				[input[0]]: input[1].trim(),
+			}),
+			{} as Inputs
+		);
+		console.log(data);
+		setLoading(false);
 	};
 
 	return (
@@ -64,7 +110,7 @@ const RegisterPage = () => {
 					Chat<span className="font-bold text-secondary">2</span>Chat
 				</h1>
 
-				<div className="flex items-center space-y-2 justify-between border border-gray-200 p-2">
+				<div className="flex items-center space-y-2 justify-between p-2">
 					<Image
 						src={inputs.avatarUrl}
 						className="rounder-full"
