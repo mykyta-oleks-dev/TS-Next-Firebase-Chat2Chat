@@ -15,7 +15,7 @@ export interface MessageData {
 	sender: UserDataExt;
 	senderId: UserDataExt['id'];
 	text: string;
-	time: string | Timestamp;
+	time: Timestamp;
 	imageUrl?: string
 	type: 'text' | 'image'
 }

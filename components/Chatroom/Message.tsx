@@ -1,13 +1,21 @@
-import { MessageData, UserData } from '@/lib/types';
+import { MessageData, UserData, UserDataExt } from '@/lib/types';
+import { Timestamp } from 'firebase/firestore';
+import moment from 'moment';
 
 const Message = ({
 	user,
 	message,
 }: {
-	user: UserData;
+	user: UserDataExt;
 	message: MessageData;
 }) => {
-	const isFromMe = message.sender.email === user.email;
+	const isFromMe = message.sender.id === user.id;
+
+	const getTimeAgo = (time: Timestamp) => {
+		const date = time.toDate();
+		const momentDate = moment(date);
+		return momentDate.fromNow();
+	};
 
 	return (
 		<div
@@ -34,7 +42,11 @@ const Message = ({
 				}`}
 			>
 				<p>{message.text}</p>
-				<div className="text-xs text-gray-300">{message.time}</div>
+				{message.time && (
+					<div className="text-xs text-gray-300">
+						{getTimeAgo(message.time)}
+					</div>
+				)}
 			</div>
 		</div>
 	);

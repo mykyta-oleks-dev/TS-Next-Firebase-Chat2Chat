@@ -11,9 +11,13 @@ import {
 	addDoc,
 	collection,
 	doc,
+	onSnapshot,
+	orderBy,
+	query,
 	serverTimestamp,
 	Timestamp,
 	updateDoc,
+	where,
 } from 'firebase/firestore';
 import { firestore } from '@/lib/firebase';
 import toast from 'react-hot-toast';
@@ -33,8 +37,32 @@ const Chatroom = ({
 
 	const [messages, setMessages] = useState<MessageDataExt[]>([]);
 	const [messageText, setMessageText] = useState('');
+	const [isLoading, setIsLoading] = useState(false);
 
-	useEffect(() => {}, [currentUser]);
+	useEffect(() => {
+		if (!chatroom) return;
+
+		setIsLoading(true);
+
+		const unsubscribe = onSnapshot(
+			query(
+				collection(firestore, 'messages'),
+				where('chatroomId', '==', chatroom.id),
+				orderBy('time', 'asc')
+			),
+			(snapshot) => {
+				const messagesData = snapshot.docs.map((doc) => ({
+					id: doc.id,
+					...(doc.data() as MessageData),
+				}));
+
+				setMessages(messagesData);
+				setIsLoading(false);
+			}
+		);
+
+		return () => unsubscribe();
+	}, [currentUser, chatroom]);
 
 	const handleSend = async () => {
 		if (!messageText.trim() || !chatroom) return;
@@ -76,12 +104,16 @@ const Chatroom = ({
 		setMessageText('');
 	};
 
+	console.log(messages);
+
 	return (
 		<div className="flex flex-col h-full">
 			<div className="flex-1 overflow-y-auto p-10">
-				{messages.map((m) => (
-					<Message key={m.id} message={m} user={currentUser} />
-				))}
+				{isLoading && <p>Loading messages...</p>}
+				{!isLoading &&
+					messages.map((m) => (
+						<Message key={m.id} message={m} user={currentUser} />
+					))}
 			</div>
 			<Input
 				messageText={messageText}
