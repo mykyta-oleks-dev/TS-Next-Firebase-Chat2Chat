@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Description
 
-## Getting Started
+This is a React application on Next JS for chatting with other people. Create your own user account and join our community!
 
-First, run the development server:
+## Technologies used
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+-   TypeScript - a strongly typed programming language that builds on JavaScript.
+
+-   Node.JS - free, open-source, cross-platform JavaScript runtime environment.
+
+-   npm - package manager for the JavaScript programming language maintained by npm, Inc., a subsidiary of GitHub.
+
+-   React - a free and open-source front-end JavaScript library for building user interfaces.
+
+-   Next.JS - "The React Framework for the Web".
+
+-   Firebase - Google's mobile and web application development platform.
+
+## Installation
+
+The project uses `npm` as the package manager.
+
+```shell
+$ npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Running the project
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To run the application in development mode:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```shell
+$ npm run dev
+```
 
-## Learn More
+To build the project files:
 
-To learn more about Next.js, take a look at the following resources:
+```shell
+$ npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Built project can be started with:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```shell
+$ npm start
+```
 
-## Deploy on Vercel
+## Features
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+-   Registration and Log In: Create your own user account with input data validation
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+-   Browse existing users: On the panel to the left, explore what other users are available for chatting
+
+-   Browse current chatrooms: Switch between tabs to see current chatrooms with other people
+
+-   Start new chatroom or join existing: Click on the user you want to have a chat with and create or join the chatroom with them
+
+-   Upload your images with messages: Pick 1 image to send with your message to the other person
+
+-   Pick emojis: Use the emoji picker to share your reaction and add them to the text message
+
+-   Realtime chatting: Post messages and receive the answer as fast as your Internet connection allows!
