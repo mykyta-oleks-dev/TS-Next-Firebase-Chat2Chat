@@ -1,14 +1,15 @@
 'use client';
 
-import { app, firestore } from '@/lib/firebase';
-import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
-import { doc, DocumentData, getDoc } from 'firebase/firestore';
+import Chatroom from '@/components/Chatroom';
+import Users from '@/components/Users';
+import { auth, firestore } from '@/lib/firebase';
+import { UserData } from '@/lib/types';
+import { doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 export default function Home() {
-	const auth = getAuth(app);
-	const [user, setUser] = useState<DocumentData | undefined>();
+	const [user, setUser] = useState<UserData | undefined>();
 	const router = useRouter();
 
 	useEffect(() => {
@@ -16,7 +17,8 @@ export default function Home() {
 			if (user) {
 				const userRef = doc(firestore, 'users', user.uid);
 				const userSnap = await getDoc(userRef);
-				const userData = userSnap.data();
+				const userData = userSnap.data() as UserData;
+				console.log(userData);
 				setUser(userData);
 			} else {
 				setUser(undefined);
@@ -25,11 +27,18 @@ export default function Home() {
 		});
 
 		return () => unsubscribe();
-	}, [auth, router]);
+	}, [router]);
+
+	if (!user) return <div>Loading...</div>;
 
 	return (
-		<div>
-			<button className="btn btn-primary">Button</button>
+		<div className="flex h-screen">
+			<div className="flex-shrink-0 w-3/12">
+				<Users user={user} />
+			</div>
+			<div className="flex-grow w-9/12">
+				<Chatroom />
+			</div>
 		</div>
 	);
 }
